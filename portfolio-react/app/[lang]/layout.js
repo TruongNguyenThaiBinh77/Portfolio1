@@ -526,7 +526,7 @@ export default async function RootLayout({ children, params }) {
               {/* Spacer matching header height to give room */}
               <div style={{ height: '90px', width: '100%' }}></div>
 
-              {/* Embroidered cloud divider (beige silhouette with faint veins) */}
+              {/* Embroidered cloud divider (beige silhouette, faint veins only near its base) */}
               <HeaderEmbroideryDivider bgColor={config.global_bg_color || '#FFF1E5'} />
             </div>
           )}

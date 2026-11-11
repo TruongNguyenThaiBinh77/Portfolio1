@@ -1,14 +1,16 @@
 // Divider between the red top banner and the beige page body (also reused, flipped, above the Pác Bó photo).
-// The embroidered cloud band is a flat silhouette in the page background colour with only faint "vein"
-// lines from the darkest thread grooves ("GÂN 1"). Both are vector masks traced from the embroidery photo
-// (header-embroidery-shape.svg / -veins.svg), so the band stays crisp at any zoom level; colours stay in CSS.
+// The embroidered cloud band is a flat silhouette in the page background colour with faint "vein" lines
+// only along its lower part (near the flat base), leaving the cloud edge clean. Both are vector masks traced
+// from the embroidery photo, so the band stays crisp at any zoom level; colours stay in CSS.
+// header-embroidery-veins-bottom.svg is header-embroidery-veins.svg with a baked-in vector mask: veins fade in
+// over the lower 55% of the band and are cut within 18 units of the cloud outline (no raster filters).
 
 const SHAPE_MASK = 'url(/assets/img/header-embroidery-shape.svg)';
-const VEINS_MASK = 'url(/assets/img/header-embroidery-veins.svg)';
+const VEINS_MASK = 'url(/assets/img/header-embroidery-veins-bottom.svg)';
 
 const VEIN_COLOR = '#9b7a58';
-// veins.svg stacks two levels (0.45 + 0.55 → ~0.75 at the core); 0.29 × 0.75 ≈ 0.22 = "GÂN 1" intensity
-const VEIN_LAYER_OPACITY = 0.29;
+// veins stack two levels (0.45 + 0.55 → ~0.75 at the core); 0.32 × 0.75 ≈ 0.24
+const VEIN_LAYER_OPACITY = 0.32;
 
 // Same placement as an SVG viewBox with preserveAspectRatio="xMidYMax slice": fill, anchored at the bottom.
 const maskLayer = (mask) => ({
