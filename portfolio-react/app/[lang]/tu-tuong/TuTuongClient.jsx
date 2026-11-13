@@ -524,7 +524,7 @@ export default function TuTuongClient({ lang = 'vi', fm = {}, config = {} }) {
       minHeight: '85vh', 
       paddingTop: '25px', 
       paddingBottom: '80px',
-      backgroundColor: config.global_bg_color || '#FFF1E5',
+      backgroundColor: `var(--global-bg-color, ${config.global_bg_color || '#FFF1E5'})`,
       overflowX: 'clip', // 'hidden' would break position: sticky in the Pác Bó section
     }}>
       {/* Mobile Responsive Style Block */}
@@ -1108,7 +1108,7 @@ export default function TuTuongClient({ lang = 'vi', fm = {}, config = {} }) {
               {/* Vệt xơ giấy trắng/sáng dọc mép rách */}
               <path d={ribbonTornTopPath} fill="rgba(255, 255, 255, 0.28)" transform="translate(0, 1.5)" />
               {/* Nền be cắt vào dải xanh */}
-              {!pacboHasCover && <path d={ribbonTornTopPath} fill={config.global_bg_color || '#FFF1E5'} />}
+              {!pacboHasCover && <path d={ribbonTornTopPath} fill={`var(--global-bg-color, ${config.global_bg_color || '#FFF1E5'})`} />}
             </svg>
           </div>
 
@@ -1242,10 +1242,10 @@ export default function TuTuongClient({ lang = 'vi', fm = {}, config = {} }) {
               {/* Vệt xơ giấy trắng/sáng dọc mép rách */}
               <path d={ribbonTornBottomPath} fill="rgba(255, 255, 255, 0.28)" transform="translate(0, -1.5)" />
               {/* Nền be cắt vào dải xanh */}
-              <path d={ribbonTornBottomPath} fill={config.global_bg_color || '#FFF1E5'} />
+              <path d={ribbonTornBottomPath} fill={`var(--global-bg-color, ${config.global_bg_color || '#FFF1E5'})`} />
               {/* Vết chấm sơn màu be bắn ngược lên dải xanh */}
               {ribbonPaintSplattersPath && (
-                <path d={ribbonPaintSplattersPath} fill={config.global_bg_color || '#FFF1E5'} opacity="0.95" />
+                <path d={ribbonPaintSplattersPath} fill={`var(--global-bg-color, ${config.global_bg_color || '#FFF1E5'})`} opacity="0.95" />
               )}
             </svg>
           </div>

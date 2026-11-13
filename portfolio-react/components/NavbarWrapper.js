@@ -6,13 +6,9 @@ import Navbar from './Navbar';
 import NavbarBrand from './NavbarBrand';
 
 export default function NavbarWrapper({ config, lang }) {
-  const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
-
-  // Đóng menu khi người dùng chuyển trang
-  useEffect(() => {
-    setIsOpen(false);
-  }, [pathname]);
+  const [openPath, setOpenPath] = useState(null);
+  const isOpen = openPath === pathname;
 
   // Lắng nghe sự kiện cuộn trang để chuyển đổi giao diện header
   useEffect(() => {
@@ -32,7 +28,7 @@ export default function NavbarWrapper({ config, lang }) {
   }, []);
 
   const toggleNavbar = () => {
-    setIsOpen(!isOpen);
+    setOpenPath((prev) => (prev === pathname ? null : pathname));
   };
 
   return (
@@ -53,7 +49,7 @@ export default function NavbarWrapper({ config, lang }) {
         <span className="icon-bar bottom-bar"></span>
       </button>
 
-      <div className={`collapse navbar-collapse navbar-collapse-main ${isOpen ? 'show' : ''}`} id="navbarNav" style={{ flexGrow: 0 }}>
+      <div className={`navbar-collapse navbar-collapse-main ${isOpen ? 'show' : ''}`} id="navbarNav" style={{ flexGrow: 0 }}>
         <Navbar config={config} lang={lang} />
       </div>
     </div>

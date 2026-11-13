@@ -61,7 +61,7 @@ export default async function RootLayout({ children, params }) {
     : '/favicon.ico';
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
@@ -86,10 +86,20 @@ export default async function RootLayout({ children, params }) {
         
         <style dangerouslySetInnerHTML={{ __html: `
           :root {
-            --global-bg-color: ${config.global_bg_color || '#FFF1E5'} !important;
+            --global-bg-color: ${config.global_bg_color || '#FFF1E5'};
+            --global-bg-color-scrolled: rgba(255, 241, 229, 0.96);
+          }
+          html[data-bg-mode="white"] {
+            --global-bg-color: #ffffff !important;
+            --global-bg-color-scrolled: rgba(255, 255, 255, 0.96);
+          }
+          html[data-bg-mode="white"] .header-embroidery-veins {
+            background-color: #d6d3d1 !important;
+            opacity: 0.26 !important;
           }
           body {
-            background-color: ${config.global_bg_color || '#FFF1E5'} !important;
+            background-color: var(--global-bg-color) !important;
+            transition: background-color 0.22s ease;
           }
           body, body.fixed-top-nav, .fixed-top-nav { 
             padding-top: 0 !important;
@@ -151,8 +161,9 @@ export default async function RootLayout({ children, params }) {
             font-size: ${config.navbar_font_size || '13.5px'} !important;
             padding-top: 4px !important;
             padding-bottom: 4px !important;
-            padding-left: 10px !important;
-            padding-right: 10px !important;
+            padding-left: 6px !important;
+            padding-right: 6px !important;
+            white-space: nowrap !important;
           }
           #navbar .navbar-brand {
             font-size: ${config.navbar_brand_size || '15px'} !important;
@@ -174,7 +185,7 @@ export default async function RootLayout({ children, params }) {
             right: 0 !important;
             margin-left: auto !important;
             margin-right: auto !important;
-            width: ${config.header_width && config.header_width !== 'calc(100% - 40px)' ? config.header_width : `min(90vw, ${config.header_max_width || '1180px'})`} !important;
+            width: ${config.header_width && config.header_width !== 'calc(100% - 40px)' ? config.header_width : `min(95vw, ${config.header_max_width || '1180px'})`} !important;
             max-width: ${config.header_max_width || '1180px'} !important;
             border-radius: ${config.header_border_radius || '12px'} !important;
             overflow: hidden !important;
@@ -190,14 +201,14 @@ export default async function RootLayout({ children, params }) {
           /* Tối ưu tỉ lệ khoảng cách 2 bên cân đối cho màn hình laptop (đặc biệt 14" - 15.6", từ 992px đến 1600px) */
           @media (min-width: 992px) and (max-width: 1600px) {
             #navbar:not(.navbar-scrolled) {
-              width: ${config.header_width && config.header_width !== 'calc(100% - 40px)' ? config.header_width : `min(90vw, ${config.header_max_width || '1180px'})`} !important;
+              width: ${config.header_width && config.header_width !== 'calc(100% - 40px)' ? config.header_width : `min(95vw, ${config.header_max_width || '1180px'})`} !important;
               max-width: ${config.header_max_width || '1180px'} !important;
             }
           }
           #navbar:not(.navbar-scrolled) .container {
             max-width: 100% !important;
-            padding-left: 18px !important;
-            padding-right: 18px !important;
+            padding-left: 14px !important;
+            padding-right: 14px !important;
           }
           #navbar:not(.navbar-scrolled) .navbar-bg-overlay {
             opacity: ${config.navbar_bg_opacity !== undefined ? config.navbar_bg_opacity / 100 : 0.25} !important;
@@ -224,18 +235,29 @@ export default async function RootLayout({ children, params }) {
             text-decoration: none !important;
             opacity: 0.95;
           }
-          #navbar:not(.navbar-scrolled) .btn-lang-toggle {
+          #navbar:not(.navbar-scrolled) .btn-lang-toggle,
+          #navbar:not(.navbar-scrolled) .btn-bg-toggle {
             color: ${config.navbar_active_text_color || '#D4AF37'} !important;
-            border: 1px solid ${config.navbar_active_text_color || '#D4AF37'} !important;
-            background-color: rgba(0, 0, 0, 0.12) !important;
+            border: none !important;
+            background: rgba(255, 255, 255, 0.16) !important;
+            backdrop-filter: blur(8px) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 1px 4px rgba(0, 0, 0, 0.16) !important;
           }
-          #navbar:not(.navbar-scrolled) .btn-lang-toggle:hover {
-            background-color: rgba(212, 175, 55, 0.18) !important;
-            color: #E5B842 !important;
-            border-color: #E5B842 !important;
+          #navbar:not(.navbar-scrolled) .btn-lang-toggle:hover,
+          #navbar:not(.navbar-scrolled) .btn-bg-toggle:hover {
+            background: rgba(255, 255, 255, 0.28) !important;
+            transform: translateY(-1px);
           }
-          #navbar:not(.navbar-scrolled) .nav-item.ml-3 {
+          #navbar:not(.navbar-scrolled) .btn-bg-toggle.is-white-mode {
+            background: rgba(255, 255, 255, 0.94) !important;
+            color: #8C0303 !important;
+            box-shadow: inset 0 1px 0 #ffffff, 0 2px 8px rgba(0, 0, 0, 0.18) !important;
+          }
+          #navbar:not(.navbar-scrolled) .nav-item.ml-3,
+          #navbar:not(.navbar-scrolled) .nav-lang-divider {
             border-left: 1px solid rgba(255, 255, 255, 0.3) !important;
+            margin-left: 4px !important;
+            padding-left: 8px !important;
           }
 
           /* ========================================================
@@ -255,7 +277,7 @@ export default async function RootLayout({ children, params }) {
             overflow: visible !important;
             border: none !important;
             border-bottom: 1px solid rgba(140, 3, 3, 0.15) !important;
-            background-color: rgba(255, 241, 229, 0.96) !important;
+            background-color: var(--global-bg-color-scrolled, rgba(255, 241, 229, 0.96)) !important;
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06) !important;
             backdrop-filter: blur(12px) !important;
             min-height: 44px !important;
@@ -263,9 +285,9 @@ export default async function RootLayout({ children, params }) {
             padding-bottom: 3px !important;
           }
           #navbar.navbar-scrolled .container {
-            max-width: 930px !important;
-            padding-left: 15px !important;
-            padding-right: 15px !important;
+            max-width: min(95vw, ${config.header_max_width || '1180px'}) !important;
+            padding-left: 18px !important;
+            padding-right: 18px !important;
           }
           #navbar.navbar-scrolled .navbar-bg-overlay {
             opacity: 0.28 !important;
@@ -291,18 +313,29 @@ export default async function RootLayout({ children, params }) {
             color: #8C0303 !important;
             text-decoration: none !important;
           }
-          #navbar.navbar-scrolled .btn-lang-toggle {
+          #navbar.navbar-scrolled .btn-lang-toggle,
+          #navbar.navbar-scrolled .btn-bg-toggle {
             color: #8C0303 !important;
-            border: 1px solid #8C0303 !important;
-            background-color: rgba(140, 3, 3, 0.04) !important;
+            border: none !important;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.38) 100%) !important;
+            backdrop-filter: blur(10px) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 5px rgba(140, 3, 3, 0.12) !important;
           }
-          #navbar.navbar-scrolled .btn-lang-toggle:hover {
-            background-color: rgba(140, 3, 3, 0.12) !important;
+          #navbar.navbar-scrolled .btn-lang-toggle:hover,
+          #navbar.navbar-scrolled .btn-bg-toggle:hover {
+            background: rgba(255, 255, 255, 0.92) !important;
+            transform: translateY(-1px);
+          }
+          #navbar.navbar-scrolled .btn-bg-toggle.is-white-mode {
+            background: #ffffff !important;
             color: #8C0303 !important;
-            border-color: #8C0303 !important;
+            box-shadow: inset 0 1px 0 #ffffff, 0 2px 8px rgba(140, 3, 3, 0.16) !important;
           }
-          #navbar.navbar-scrolled .nav-item.ml-3 {
+          #navbar.navbar-scrolled .nav-item.ml-3,
+          #navbar.navbar-scrolled .nav-lang-divider {
             border-left: 1px solid rgba(0, 0, 0, 0.12) !important;
+            margin-left: 4px !important;
+            padding-left: 8px !important;
           }
 
           #navbar .container {
@@ -311,10 +344,32 @@ export default async function RootLayout({ children, params }) {
             justify-content: space-between !important;
           }
 
-          @media (max-width: 768px) {
+          @media (min-width: 960px) {
+            #navbar .container {
+              flex-wrap: nowrap !important;
+            }
+            #navbar .navbar-collapse {
+              display: flex !important;
+              visibility: visible !important;
+              flex-basis: auto !important;
+              width: auto !important;
+              flex-grow: 0 !important;
+              flex-shrink: 0 !important;
+            }
+            #navbar .navbar-toggler {
+              display: none !important;
+            }
+            #navbar .navbar-nav {
+              flex-direction: row !important;
+              flex-wrap: nowrap !important;
+              align-items: center !important;
+            }
+          }
+
+          @media (max-width: 959.98px) {
             html, body {
               max-width: 100vw !important;
-              overflow-x: hidden !important;
+              overflow-x: clip !important;
             }
 
             #navbar {
@@ -370,6 +425,24 @@ export default async function RootLayout({ children, params }) {
               flex-basis: 100% !important;
               flex-grow: 1 !important;
             }
+            #navbar .navbar-collapse:not(.show) {
+              display: none !important;
+            }
+            #navbar .navbar-collapse.show {
+              display: block !important;
+              visibility: visible !important;
+            }
+            #navbar .navbar-nav {
+              flex-direction: column !important;
+              align-items: flex-start !important;
+              width: 100% !important;
+            }
+            #navbar .nav-lang-divider {
+              border-left: none !important;
+              margin-left: 0 !important;
+              padding-left: 8px !important;
+              margin-top: 8px !important;
+            }
 
             #navbar:not(.navbar-scrolled) {
               top: 10px !important;
@@ -414,7 +487,7 @@ export default async function RootLayout({ children, params }) {
             }
 
             #navbar.navbar-scrolled #navbarNav {
-              background-color: rgba(255, 241, 229, 0.98) !important;
+              background-color: var(--global-bg-color-scrolled, rgba(255, 241, 229, 0.98)) !important;
               padding: 10px 0 !important;
               border-top: 1px solid rgba(140, 3, 3, 0.15) !important;
               margin-top: 8px !important;
@@ -472,7 +545,7 @@ export default async function RootLayout({ children, params }) {
           }
         `}} />
       </head>
-      <body className="fixed-top-nav" style={bodyStyle}>
+      <body className="fixed-top-nav" style={bodyStyle} suppressHydrationWarning>
         {config.body_bg_image && (
           <div style={{
             position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', zIndex: -20,
@@ -532,7 +605,7 @@ export default async function RootLayout({ children, params }) {
           )}
 
           {/* Floating Navbar */}
-          <nav id="navbar" className="navbar navbar-light navbar-expand-sm fixed-top" role="navigation" style={{ 
+          <nav id="navbar" className="navbar navbar-light fixed-top" role="navigation" style={{ 
             backgroundColor: config.navbar_bg_color && config.navbar_bg_color !== '#ffffff' ? config.navbar_bg_color : '#D2867C'
           }}>
             <div 

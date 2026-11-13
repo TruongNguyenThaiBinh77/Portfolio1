@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 
 export default function Footer({ config = {}, cv = {}, lang = 'vi' }) {
   const [copiedEmail, setCopiedEmail] = useState('');
@@ -25,14 +24,6 @@ export default function Footer({ config = {}, cv = {}, lang = 'vi' }) {
     .map((s) => s.trim())
     .filter(Boolean);
 
-  const links = [
-    { href: `/${lang}`, label: isEn ? 'About' : 'Về tôi' },
-    { href: `/${lang}/cv`, label: isEn ? 'Curriculum Vitae' : 'Hồ sơ' },
-    { href: `/${lang}/achievements`, label: isEn ? 'Achievements' : 'Thành tích' },
-    { href: `/${lang}/publications`, label: isEn ? 'Publications' : 'Ấn phẩm' },
-    { href: `/${lang}/repositories`, label: isEn ? 'Repositories' : 'Lưu trữ' },
-  ];
-
   const handleCopy = async (mail) => {
     try {
       await navigator.clipboard.writeText(mail);
@@ -54,30 +45,35 @@ export default function Footer({ config = {}, cv = {}, lang = 'vi' }) {
           border-top: 3px solid var(--global-theme-color, #999405);
           color: var(--global-text-color, #334155);
           font-size: 0.92rem;
+          transition: background-color 0.22s ease;
+        }
+        html[data-bg-mode="white"] .site-footer {
+          background: #ffffff !important;
         }
         .site-footer-grid {
           display: grid;
-          grid-template-columns: 1.4fr 1fr 1.6fr;
-          gap: 36px;
-          padding: 36px 0 26px;
+          grid-template-columns: minmax(0, 1fr) minmax(300px, auto);
+          align-items: center;
+          gap: 24px;
+          padding: 18px 0 14px;
         }
         .site-footer-title {
-          font-size: 0.78rem;
+          font-size: 0.74rem;
           font-weight: 700;
           letter-spacing: 0.12em;
           text-transform: uppercase;
           color: var(--global-theme-color, #999405);
-          margin-bottom: 14px;
+          margin-bottom: 8px;
         }
         .site-footer-name {
-          font-size: 1.25rem;
+          font-size: 1.15rem;
           font-weight: 700;
           color: var(--global-text-color, #1e293b);
-          margin-bottom: 4px;
+          margin-bottom: 2px;
         }
         .site-footer-label {
           color: var(--global-text-color-light, #64748b);
-          margin-bottom: 12px;
+          margin-bottom: 6px;
         }
         .site-footer-loc {
           display: flex;
@@ -85,44 +81,21 @@ export default function Footer({ config = {}, cv = {}, lang = 'vi' }) {
           gap: 8px;
           color: var(--global-text-color-light, #64748b);
         }
-        .site-footer-links {
-          list-style: none;
-          padding: 0;
-          margin: 0;
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-        }
-        .site-footer-links a {
-          color: var(--global-text-color, #334155);
-          text-decoration: none;
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          transition: color 0.2s, transform 0.2s;
-        }
-        .site-footer-links a:hover {
-          color: var(--global-theme-color, #999405);
-          transform: translateX(4px);
-        }
-        .site-footer-links a i {
-          font-size: 0.65rem;
-          opacity: 0.6;
-        }
         .site-footer-mail {
           display: flex;
           align-items: center;
           gap: 10px;
-          padding: 8px 12px;
-          margin-bottom: 8px;
-          border: 1px solid var(--global-divider-color, rgba(0, 0, 0, 0.08));
-          border-radius: 8px;
-          background: rgba(255, 255, 255, 0.55);
-          transition: border-color 0.2s, box-shadow 0.2s;
+          padding: 7px 12px;
+          margin-bottom: 4px;
+          border: none;
+          border-radius: 10px;
+          background: rgba(255, 255, 255, 0.52);
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 5px rgba(0, 0, 0, 0.05);
+          transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
         }
         .site-footer-mail:hover {
-          border-color: var(--global-theme-color, #999405);
-          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+          background: rgba(255, 255, 255, 0.85);
+          box-shadow: inset 0 1px 0 #ffffff, 0 3px 10px rgba(0, 0, 0, 0.07);
         }
         .site-footer-mail a {
           flex: 1;
@@ -149,7 +122,7 @@ export default function Footer({ config = {}, cv = {}, lang = 'vi' }) {
         }
         .site-footer-bottom {
           border-top: 1px solid var(--global-divider-color, rgba(0, 0, 0, 0.08));
-          padding: 14px 0;
+          padding: 10px 0;
           display: flex;
           justify-content: center;
           align-items: center;
@@ -157,13 +130,13 @@ export default function Footer({ config = {}, cv = {}, lang = 'vi' }) {
           flex-wrap: wrap;
           gap: 8px;
           color: var(--global-text-color-light, #64748b);
-          font-size: 0.85rem;
+          font-size: 0.84rem;
         }
         @media (max-width: 767.98px) {
           .site-footer-grid {
             grid-template-columns: 1fr;
-            gap: 26px;
-            padding: 28px 0 18px;
+            gap: 16px;
+            padding: 18px 0 12px;
           }
           .site-footer-bottom {
             justify-content: center;
@@ -190,21 +163,6 @@ export default function Footer({ config = {}, cv = {}, lang = 'vi' }) {
               </div>
             )}
           </div>
-
-          {/* Liên kết nhanh */}
-          <nav aria-label={isEn ? 'Footer navigation' : 'Điều hướng chân trang'}>
-            <div className="site-footer-title">{isEn ? 'Quick links' : 'Liên kết nhanh'}</div>
-            <ul className="site-footer-links">
-              {links.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href}>
-                    <i className="fas fa-chevron-right" aria-hidden="true"></i>
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
 
           {/* Liên hệ: mỗi email một dòng */}
           <div>

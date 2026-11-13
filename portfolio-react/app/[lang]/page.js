@@ -66,6 +66,30 @@ export default async function Home({ params }) {
               color: var(--global-hover-color, #8c0303) !important;
               text-decoration: none !important;
             }
+            #news-section .btn-subtle-action {
+              background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.34) 100%) !important;
+              backdrop-filter: blur(12px) saturate(160%);
+              -webkit-backdrop-filter: blur(12px) saturate(160%);
+              border: none !important;
+              border-radius: 9999px !important;
+              padding: 5px 14px !important;
+              color: #3f2e24 !important;
+              box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.88),
+                inset 0 -1px 0 rgba(111, 55, 6, 0.05),
+                0 2px 8px rgba(111, 55, 6, 0.07),
+                0 1px 2px rgba(0, 0, 0, 0.04) !important;
+              transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease !important;
+            }
+            #news-section .btn-subtle-action:hover {
+              background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 245, 238, 0.64) 100%) !important;
+              color: #8c0303 !important;
+              transform: translateY(-1px);
+              box-shadow:
+                inset 0 1px 0 #ffffff,
+                0 6px 16px rgba(140, 3, 3, 0.12),
+                0 2px 4px rgba(0, 0, 0, 0.04) !important;
+            }
             .about-content-body p {
               margin-bottom: 1rem;
             }
@@ -200,11 +224,13 @@ export default async function Home({ params }) {
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '8px',
-                    padding: '4px 14px',
-                    borderRadius: '18px',
+                    padding: '5px 16px',
+                    borderRadius: '9999px',
                     border: 'none',
-                    backgroundColor: 'rgba(140, 3, 3, 0.08)',
-                    boxShadow: 'none',
+                    background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(140, 3, 3, 0.08) 100%)',
+                    backdropFilter: 'blur(10px) saturate(150%)',
+                    WebkitBackdropFilter: 'blur(10px) saturate(150%)',
+                    boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 8px rgba(140, 3, 3, 0.07)',
                   }}
                 >
                   <i
@@ -315,11 +341,11 @@ export default async function Home({ params }) {
                                     className="news-sidebox-big-rect"
                                     style={{
                                       width: '100%',
-                                      borderRadius: '4px',
+                                      borderRadius: '10px',
                                       overflow: 'hidden',
-                                      border: '1px solid #cbd5e1',
-                                      backgroundColor: '#ffffff',
-                                      boxShadow: '0 1px 4px rgba(0,0,0,0.05)',
+                                      border: 'none',
+                                      backgroundColor: 'rgba(255, 255, 255, 0.45)',
+                                      boxShadow: '0 4px 14px rgba(111, 55, 6, 0.08)',
                                       display: 'flex',
                                       alignItems: 'center',
                                       justifyContent: 'center',
@@ -355,17 +381,19 @@ export default async function Home({ params }) {
                                   <div style={{ marginBottom: '6px' }}>
                                     <span
                                       style={{
-                                        backgroundColor: fmItem.journal_bg_color || item.journal_bg_color || '#fee2e2',
-                                        color: fmItem.journal_color || item.journal_color || '#991b1b',
-                                        border: `1px solid ${fmItem.journal_border_color || item.journal_border_color || '#fca5a5'}`,
+                                        background: fmItem.journal_bg_color || item.journal_bg_color || 'linear-gradient(180deg, rgba(254, 226, 226, 0.65) 0%, rgba(254, 202, 202, 0.36) 100%)',
+                                        backdropFilter: 'blur(8px)',
+                                        WebkitBackdropFilter: 'blur(8px)',
+                                        color: fmItem.journal_color || item.journal_color || '#8c0303',
+                                        border: 'none',
                                         fontSize: '0.72rem',
                                         fontWeight: '600',
-                                        padding: '2px 8px',
-                                        borderRadius: '8px',
+                                        padding: '3px 10px',
+                                        borderRadius: '9999px',
                                         display: 'inline-flex',
                                         alignItems: 'center',
-                                        gap: '4px',
-                                        boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
+                                        gap: '5px',
+                                        boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 1px 4px rgba(140, 3, 3, 0.07)',
                                       }}
                                     >
                                       <span
@@ -455,8 +483,16 @@ export default async function Home({ params }) {
 
                                 {/* Metric Badges (IF, Q1, FWCI, ISSN...) */}
                                 {(() => {
-                                  const badges = fmItem.metric_badges || item.metric_badges;
-                                  if (!badges || !Array.isArray(badges) || badges.length === 0) return null;
+                                  const rawBadges = fmItem.metric_badges || item.metric_badges;
+                                  const badges = (Array.isArray(rawBadges) ? rawBadges : []).filter((b) => {
+                                    if (typeof b === 'string') return !b.toLowerCase().includes('chưa có data');
+                                    if (b && typeof b === 'object') {
+                                      const valStr = String(b.value ?? '').trim().toLowerCase();
+                                      return valStr !== '' && !valStr.includes('chưa có data');
+                                    }
+                                    return false;
+                                  });
+                                  if (badges.length === 0) return null;
                                   return (
                                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center', marginTop: '6px', marginBottom: '6px' }}>
                                       {badges.map((b, bIdx) => {
@@ -465,10 +501,7 @@ export default async function Home({ params }) {
                                           text = b;
                                         } else if (b && typeof b === 'object') {
                                           const lbl = b.label || b.name || '';
-                                          let val = b.value !== undefined ? b.value : '';
-                                          if (lang === 'en' && typeof val === 'string' && val.toLowerCase().includes('chưa có data')) {
-                                            val = 'N/A';
-                                          }
+                                          const val = b.value !== undefined ? String(b.value) : '';
                                           if (lbl && val) {
                                             if (val.startsWith('(') || lbl.endsWith(':')) {
                                               text = `${lbl} ${val}`.trim();
@@ -486,16 +519,18 @@ export default async function Home({ params }) {
                                             style={{
                                               display: 'inline-flex',
                                               alignItems: 'center',
-                                              padding: '2px 7px',
-                                              backgroundColor: '#f1f5f9',
-                                              color: '#0f172a',
-                                              border: '1px solid #cbd5e1',
-                                              borderRadius: '4px',
-                                              fontSize: '0.74rem',
+                                              padding: '3px 10px',
+                                              background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 248, 240, 0.30) 100%)',
+                                              backdropFilter: 'blur(8px)',
+                                              WebkitBackdropFilter: 'blur(8px)',
+                                              color: '#4a3728',
+                                              border: 'none',
+                                              borderRadius: '9999px',
+                                              fontSize: '0.72rem',
                                               fontWeight: '600',
-                                              lineHeight: '1.25',
-                                              boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
-                                              letterSpacing: '0.2px',
+                                              lineHeight: '1.2',
+                                              boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 1px 4px rgba(111, 55, 6, 0.05)',
+                                              fontVariantNumeric: 'tabular-nums',
                                               whiteSpace: 'nowrap',
                                             }}
                                           >

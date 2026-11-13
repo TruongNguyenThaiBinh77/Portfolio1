@@ -47,8 +47,8 @@ export default function HeaderEmbroideryDivider({
           clipPath: 'inset(-40px -40px 0 -40px)',
         }}
       >
-        <div style={{ ...maskLayer(SHAPE_MASK), backgroundColor: bgColor }} />
-        <div style={{ ...maskLayer(VEINS_MASK), backgroundColor: VEIN_COLOR, opacity: VEIN_LAYER_OPACITY }} />
+        <div className="header-embroidery-shape" style={{ ...maskLayer(SHAPE_MASK), backgroundColor: `var(--global-bg-color, ${bgColor})` }} />
+        <div className="header-embroidery-veins" style={{ ...maskLayer(VEINS_MASK), backgroundColor: VEIN_COLOR, opacity: VEIN_LAYER_OPACITY }} />
       </div>
     </div>
   );

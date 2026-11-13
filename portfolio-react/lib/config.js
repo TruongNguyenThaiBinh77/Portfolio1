@@ -284,6 +284,91 @@ export function getRepositories() {
   }
 }
 
+const normalizeCategoryLabel = (raw) => {
+  const cleaned = String(raw || '').trim().replace(/[.。]+$/, '').trim();
+  if (!cleaned) return '';
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+};
+
+const VI_EN_CATEGORY_MAP = {
+  'công nghiệp văn hóa': 'Cultural industries',
+  'dịch vụ du lịch': 'Tourism services',
+  'tỉnh tây ninh': 'Tay Ninh province',
+  'quản lý nhà nước': 'State management',
+  'nguồn lực văn hóa': 'Cultural resources',
+  'du lịch bền vững': 'Sustainable tourism',
+  'phát triển du lịch': 'Tourism development',
+};
+
+const extractCategories = (fm = {}, content = '', lang = 'vi') => {
+  const rawSource =
+    (lang === 'en' ? fm.categories_en || fm.keywords_en || fm.tags_en : null) ||
+    fm.categories ||
+    fm.tags ||
+    fm.keywords;
+
+  let items = [];
+  if (Array.isArray(rawSource)) {
+    items = rawSource;
+  } else if (typeof rawSource === 'string' && rawSource.trim()) {
+    items = rawSource.split(/[;,]/);
+  } else if (content) {
+    const kwMatch = content.match(/\*\*(?:Từ khóa|Keywords)\s*:?\*\*\s*:?\s*([^\n]+)/i);
+    if (kwMatch && kwMatch[1]) {
+      items = kwMatch[1].split(/[;,]/);
+    }
+  }
+
+  const seen = new Set();
+  const result = [];
+  items.forEach((item) => {
+    const label = normalizeCategoryLabel(item);
+    if (!label) return;
+    const finalLabel = lang === 'en' ? (VI_EN_CATEGORY_MAP[label.toLowerCase()] || label) : label;
+    const key = finalLabel.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(finalLabel);
+    }
+  });
+  return result;
+};
+
+const detectPubType = (fm = {}, entryType = '') => {
+  const explicit = String(fm.pub_type || fm.type || entryType || '').trim().toLowerCase();
+  if (explicit === 'working' || explicit === 'working_paper' || explicit === 'unpublished' || explicit === 'techreport') return 'working';
+  if (explicit === 'chapter' || explicit === 'incollection' || explicit === 'book_chapter') return 'chapter';
+  if (explicit === 'conference' || explicit === 'inproceedings' || explicit === 'seminar') return 'conference';
+  if (explicit === 'review' || explicit === 'reviews') return 'review';
+  if (explicit === 'translation' || explicit === 'translations') return 'translation';
+  if (explicit === 'article' || explicit === 'journal' || explicit === 'journal_article') return 'journal';
+  if (fm.journal || (fm.badge_name && /tạp chí|journal/i.test(fm.badge_name))) return 'journal';
+  return 'journal';
+};
+
+const buildBibtexEntry = ({ slug, pub_type, title, author, journal, year, volume, pages, url }) => {
+  const typeMap = {
+    journal: 'article',
+    conference: 'inproceedings',
+    chapter: 'incollection',
+    working: 'techreport',
+    review: 'article',
+    translation: 'misc',
+  };
+  const bibType = typeMap[pub_type] || 'article';
+  const key = (slug || 'citation').replace(/[^a-zA-Z0-9_-]/g, '');
+  const fields = [
+    title ? `  title     = {${title}}` : null,
+    author ? `  author    = {${author}}` : null,
+    journal ? `  journal   = {${journal}}` : null,
+    year ? `  year      = {${year}}` : null,
+    volume ? `  volume    = {${volume}}` : null,
+    pages ? `  pages     = {${pages}}` : null,
+    url ? `  url       = {${url}}` : null,
+  ].filter(Boolean);
+  return `@${bibType}{${key},\n${fields.join(',\n')}\n}`;
+};
+
 export function getAllArticles(lang = 'vi') {
   const news = getNews(lang);
   const bibPubs = getPublications(lang);
@@ -349,9 +434,26 @@ export function getAllArticles(lang = 'vi') {
       }
     }
 
+    const pubType = detectPubType(fm);
+    const categories = extractCategories(fm, item.content, lang);
+    const bibtex = buildBibtexEntry({
+      slug: item.slug,
+      pub_type: pubType,
+      title: fm.title,
+      author: fm.author || 'Trương Nguyễn Thái Bình',
+      journal: fm.journal || '',
+      year,
+      volume: fm.volume || '',
+      pages: fm.pages || '',
+      url: fm.external_url || fm.link,
+    });
+
     articles.push({
       id: item.slug,
       slug: item.slug,
+      pub_type: pubType,
+      categories,
+      bibtex,
       title: fm.title,
       title_en: fm.title_en,
       author: fm.author || 'Trương Nguyễn Thái Bình',
@@ -470,6 +572,20 @@ export function getAllArticles(lang = 'vi') {
       if (tags.journal_bg_color && !existing.journal_bg_color) existing.journal_bg_color = tags.journal_bg_color;
       if (tags.journal_color && !existing.journal_color) existing.journal_color = tags.journal_color;
       if (tags.journal_border_color && !existing.journal_border_color) existing.journal_border_color = tags.journal_border_color;
+      if ((!existing.categories || existing.categories.length === 0) && (tags.keywords || tags.KEYWORDS || tags.categories || tags.CATEGORIES)) {
+        existing.categories = extractCategories({ keywords: tags.keywords || tags.KEYWORDS, categories: tags.categories || tags.CATEGORIES }, '', lang);
+      }
+      existing.bibtex = buildBibtexEntry({
+        slug: pub.citationKey || existing.slug,
+        pub_type: existing.pub_type,
+        title: existing.title,
+        author: existing.author,
+        journal: existing.journal,
+        year: existing.year,
+        volume: existing.volume,
+        pages: existing.pages,
+        url: existing.url,
+      });
       return;
     }
 
@@ -500,9 +616,33 @@ export function getAllArticles(lang = 'vi') {
       }
     }
 
+    const bibPubType = detectPubType({ journal: tags.journal || tags.JOURNAL, pub_type: tags.pub_type || tags.PUB_TYPE }, pub.entryType);
+    const bibCategories = extractCategories(
+      {
+        categories: tags.categories || tags.CATEGORIES,
+        keywords: tags.keywords || tags.KEYWORDS,
+      },
+      '',
+      lang
+    );
+    const bibtexStr = buildBibtexEntry({
+      slug: pub.citationKey,
+      pub_type: bibPubType,
+      title,
+      author: tags.author || tags.AUTHOR || 'Trương Nguyễn Thái Bình',
+      journal: tags.journal || tags.JOURNAL || tags.booktitle || tags.BOOKTITLE || '',
+      year,
+      volume: tags.volume || tags.VOLUME || '',
+      pages: tags.pages || tags.PAGES || '',
+      url: tags.url || tags.URL || tags.html || tags.HTML,
+    });
+
     articles.push({
       id: pub.citationKey || titleNormalized,
       slug: pub.citationKey,
+      pub_type: bibPubType,
+      categories: bibCategories,
+      bibtex: bibtexStr,
       title: title,
       title_en: tags.title_en || tags.TITLE_EN,
       author: tags.author || tags.AUTHOR || 'Trương Nguyễn Thái Bình',
